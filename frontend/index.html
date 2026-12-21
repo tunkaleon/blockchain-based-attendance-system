@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendChain - Student Attendance DApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <nav class="navbar">
+        <div class="brand">
+            <span class="brand-logo">&#127891;</span>
+            <span class="brand-name">AttendChain</span>
+        </div>
+        <span class="network-pill">University of People &middot; Sepolia</span>
+    </nav>
+
+    <div class="container">
+
+        <!-- ===== Wallet connection (requirements 8, 9, 17, 18) ===== -->
+        <header class="hero">
+            <span class="hero-badge">Tamper-proof &middot; Transparent &middot; Verifiable</span>
+            <h1>Student <span class="gradient-text">Attendance</span> DApp</h1>
+            <p class="hero-subtitle">Lecturers record attendance on the Ethereum blockchain. Anyone can verify it.</p>
+
+            <div class="hero-buttons">
+                <button id="connectWalletButton" class="btn btn-primary">Connect Wallet</button>
+                <button id="switchAccountButton" class="btn btn-secondary">&#8646; Switch Account</button>
+            </div>
+
+            <div class="status-row">
+                <div class="status-chip">
+                    <span class="status-label">Wallet</span>
+                    <p id="walletStatus">Wallet not connected</p>
+                </div>
+                <div class="status-chip">
+                    <span class="status-label">Network</span>
+                    <p id="networkStatus">Network not checked</p>
+                </div>
+                <div class="status-chip">
+                    <span class="status-label">Your role</span>
+                    <p id="roleStatus">Unknown</p>
+                </div>
+            </div>
+        </header>
+
+        <main>
+
+            <!-- Summary numbers -->
+            <section class="stats">
+                <div class="stat"><span id="statLecturers">-</span><small>Lecturers</small></div>
+                <div class="stat"><span id="statStudents">-</span><small>Students</small></div>
+                <div class="stat"><span id="statSessions">-</span><small>Sessions</small></div>
+                <div class="stat"><span id="statRecords">-</span><small>Attendance records</small></div>
+            </section>
+
+            <div class="grid-2">
+
+                <!-- Requirement 11: register lecturers (admin only) -->
+                <section class="card">
+                    <h2><span class="icon">&#128104;&#8205;&#127979;</span> Register Lecturer</h2>
+                    <p class="hint">Administrator only.</p>
+                    <form id="lecturerForm" class="form">
+                        <input id="lecturerAddress" type="text" placeholder="Lecturer wallet address (0x...)" required>
+                        <input id="lecturerName" type="text" placeholder="Lecturer name, e.g. Dr Banda" required>
+                        <button class="btn btn-primary" type="submit">Register Lecturer</button>
+                    </form>
+                </section>
+
+                <!-- Requirement 10: register students (admin or lecturer) -->
+                <section class="card">
+                    <h2><span class="icon">&#127891;</span> Register Student</h2>
+                    <p class="hint">Administrator or lecturer. The contract gives each student a unique ID.</p>
+                    <form id="studentForm" class="form">
+                        <input id="studentName" type="text" placeholder="Student full name" required>
+                        <input id="studentProgramme" type="text" placeholder="Programme, e.g. BTech IT">
+                        <button class="btn btn-primary" type="submit">Register Student</button>
+                    </form>
+                </section>
+
+                <!-- Requirement 12: create attendance sessions -->
+                <section class="card">
+                    <h2><span class="icon">&#128197;</span> Create Attendance Session</h2>
+                    <p class="hint">Registered lecturers only.</p>
+                    <form id="sessionForm" class="form">
+                        <input id="sessionCourse" type="text" placeholder="Course / class, e.g. Blockchain 101 - Week 5" required>
+                        <button class="btn btn-primary" type="submit">Create Session</button>
+                    </form>
+                </section>
+
+                <!-- Requirement 13: mark students present -->
+                <section class="card">
+                    <h2><span class="icon">&#9989;</span> Mark Student Present</h2>
+                    <p class="hint">Only the lecturer who created the session.</p>
+                    <form id="markForm" class="form">
+                        <div class="form-row">
+                            <input id="markSessionId" type="number" min="1" placeholder="Session ID" required>
+                            <input id="markStudentId" type="number" min="1" placeholder="Student ID" required>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Mark Present</button>
+                    </form>
+                </section>
+
+                <!-- Requirement 14: view attendance by student -->
+                <section class="card">
+                    <h2><span class="icon">&#128269;</span> Student Attendance Records</h2>
+                    <form id="studentLookupForm" class="form form-inline">
+                        <input id="lookupStudentId" type="number" min="1" placeholder="Student ID" required>
+                        <button class="btn btn-secondary" type="submit">Search</button>
+                    </form>
+                    <div id="studentResult" class="result">Enter a student ID to see their attendance.</div>
+                </section>
+
+                <!-- Requirement 15: view attendance by session -->
+                <section class="card">
+                    <h2><span class="icon">&#128203;</span> Session Attendance Records</h2>
+                    <form id="sessionLookupForm" class="form form-inline">
+                        <input id="lookupSessionId" type="number" min="1" placeholder="Session ID" required>
+                        <button class="btn btn-secondary" type="submit">Search</button>
+                    </form>
+                    <div id="sessionResult" class="result">Enter a session ID to see who attended.</div>
+                </section>
+            </div>
+
+            <!-- Lists of everything on the blockchain -->
+            <div class="grid-2">
+                <section class="card">
+                    <div class="card-header">
+                        <h2><span class="icon">&#128101;</span> Registered Students</h2>
+                        <button id="refreshButton" class="btn btn-secondary btn-small">&#8635; Refresh</button>
+                    </div>
+                    <div id="studentList" class="result">Connect your wallet to load students.</div>
+                </section>
+                <section class="card">
+                    <h2><span class="icon">&#128467;</span> Attendance Sessions</h2>
+                    <div id="sessionList" class="result">Connect your wallet to load sessions.</div>
+                </section>
+            </div>
+
+            <!-- Requirement 16: transaction status and feedback -->
+            <section class="card transaction-section">
+                <h2><span class="icon">&#9889;</span> Transaction Status</h2>
+                <p id="transactionStatus">No transaction has been submitted.</p>
+                <ul id="txLog" class="tx-log"></ul>
+            </section>
+        </main>
+
+        <footer class="footer">
+            Built with Solidity, Remix &amp; ethers.js &middot; Contract: <span id="contractAddress"></span>
+        </footer>
+    </div>
+
+    <!-- Toast message -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+    <script src="contract.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
